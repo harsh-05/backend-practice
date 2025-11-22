@@ -1,10 +1,12 @@
 import express from 'express'
-import { createClient } from 'redis';
+// import { createClient } from 'redis';
+
+import { setData, getData } from './redisCacheService.js';
 const app = express();
 
-const redisClient = createClient();
-redisClient.on("error", err => console.log("Connection Failed with redis!!"));
-await redisClient.connect();
+// const redisClient = createClient();
+// redisClient.on("error", err => console.log("Connection Failed with redis!!"));
+// await redisClient.connect();
 
 const products = [
     {
@@ -561,14 +563,21 @@ const products = [
 
 app.get('/', async (req, res) => {
     
-    const cacheddata = await redisClient.get("products");
-    if (cacheddata !== null && cacheddata) {
-        const data = JSON.parse(cacheddata);
-        res.json(data);
+    // const cacheddata = await redisClient.get("products");
+    // if (cacheddata !== null && cacheddata) {
+    //     const data = JSON.parse(cacheddata);
+    //     res.json(data);
+    //     return;
+    // }
+
+    const cacheddata = await getData("products");
+    if (cacheddata) {
+        res.json(cacheddata);
         return;
     }
+
     
-    const setdata = await redisClient.set("products", JSON.stringify(products));
+    const setdata = await setData("products", JSON.stringify(products), 60)
     await delay(10000); 
     res.json({products, SETRedis: setdata});
 })
